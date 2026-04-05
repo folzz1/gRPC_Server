@@ -1,0 +1,32 @@
+services:
+  tarantool:
+    image: tarantool/tarantool:3.2.3
+    container_name: tarantool-kv
+    ports:
+      - "3301:3301"
+    environment:
+      TT_APP_NAME: app
+      TT_INSTANCE_NAME: instance-001
+    volumes:
+      - ./docker/tarantool/instances.enabled:/opt/tarantool
+      - tarantool_data:/var/lib/tarantool
+    restart: unless-stopped
+
+  grpc-server:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: grpc-server
+    depends_on:
+      - tarantool
+    environment:
+      TARANTOOL_HOST: tarantool
+      TARANTOOL_PORT: 3301
+      TARANTOOL_USER: app
+      TARANTOOL_PASSWORD: app
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+
+volumes:
+  tarantool_data:
